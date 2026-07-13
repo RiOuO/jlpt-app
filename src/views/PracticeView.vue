@@ -3,10 +3,12 @@ import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import LevelChips from '../components/LevelChips.vue'
 import { QTYPE_LABELS, ALL_QTYPES, countQuestions, fetchRandomQuestions } from '../lib/questions'
+import { getWrongAnswerIds } from '../lib/localProgress'
 import { useQuiz } from '../stores/quiz'
 
 const router = useRouter()
 const quiz = useQuiz()
+const wrongCount = getWrongAnswerIds().length
 
 const level = ref(localStorage.getItem('jlpt.practice.level') || 'N5')
 const selectedTypes = ref([...ALL_QTYPES])
@@ -66,6 +68,11 @@ async function start() {
 <template>
   <div>
     <h1>練習</h1>
+
+    <router-link to="/practice/wrong" class="list-item wrong-entry">
+      <span>📕 錯題本</span>
+      <span class="muted">{{ wrongCount ? `${wrongCount} 題待複習` : '目前沒有錯題' }}</span>
+    </router-link>
 
     <h2>級別</h2>
     <LevelChips v-model="level" />
@@ -130,6 +137,13 @@ async function start() {
 </template>
 
 <style scoped>
+.wrong-entry {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
 .custom-count {
   width: 80px;
   text-align: center;

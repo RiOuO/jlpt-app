@@ -1,11 +1,19 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuiz } from '../stores/quiz'
+import { useAuth } from '../stores/auth'
 import { QTYPE_LABELS } from '../lib/questions'
+import { syncToCloud } from '../lib/sync'
 
 const router = useRouter()
 const quiz = useQuiz()
+const auth = useAuth()
+
+// 練習結束時,已登入者自動把本機進度推上雲端
+watch(() => quiz.finished, (finished) => {
+  if (finished && auth.user) syncToCloud(auth.user.id)
+})
 
 // 直接進入本頁但沒有進行中的練習時,導回設定頁
 if (!quiz.total) router.replace('/practice')

@@ -8,8 +8,8 @@
     <h2>開發進度</h2>
     <div class="card">
       <p>✅ P0 專案骨架、PWA、主題系統</p>
-      <p class="muted">⏳ P1 N5 內容資料</p>
-      <p class="muted">⏳ P2 文法/單字教學瀏覽</p>
+      <p>🔄 P1 N5 內容資料(第一批已上線,持續擴充)</p>
+      <p>✅ P2 文法/單字教學瀏覽</p>
       <p class="muted">⏳ P3 試題練習</p>
       <p class="muted">⏳ P4 帳號與雲端同步</p>
       <p class="muted">⏳ P5 統計儀表板與模擬考</p>

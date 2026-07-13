@@ -4,6 +4,7 @@ import HomeView from '../views/HomeView.vue'
 const routes = [
   { path: '/', name: 'home', component: HomeView },
   { path: '/grammar', name: 'grammar', component: () => import('../views/GrammarView.vue') },
+  { path: '/grammar/:id', name: 'grammar-detail', component: () => import('../views/GrammarDetailView.vue') },
   { path: '/vocab', name: 'vocab', component: () => import('../views/VocabView.vue') },
   { path: '/practice', name: 'practice', component: () => import('../views/PracticeView.vue') },
   { path: '/profile', name: 'profile', component: () => import('../views/ProfileView.vue') },

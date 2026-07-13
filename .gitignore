@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dev-dist/
+*.local
+.DS_Store
+
+# service_role 等機密僅放 .env.secret,絕不進版控
+.env.secret

@@ -1,9 +1,146 @@
+<script setup>
+import { ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import LevelChips from '../components/LevelChips.vue'
+import { QTYPE_LABELS, ALL_QTYPES, countQuestions, fetchRandomQuestions } from '../lib/questions'
+import { useQuiz } from '../stores/quiz'
+
+const router = useRouter()
+const quiz = useQuiz()
+
+const level = ref(localStorage.getItem('jlpt.practice.level') || 'N5')
+const selectedTypes = ref([...ALL_QTYPES])
+const count = ref(10)
+const customCount = ref('')
+const available = ref(null)
+const starting = ref(false)
+const errorMsg = ref('')
+
+const COUNT_OPTIONS = [10, 20, 50]
+
+function toggleType(t) {
+  const i = selectedTypes.value.indexOf(t)
+  if (i >= 0) selectedTypes.value.splice(i, 1)
+  else selectedTypes.value.push(t)
+}
+
+function toggleAll() {
+  selectedTypes.value = selectedTypes.value.length === ALL_QTYPES.length ? [] : [...ALL_QTYPES]
+}
+
+async function refreshCount() {
+  available.value = null
+  if (!selectedTypes.value.length) {
+    available.value = 0
+    return
+  }
+  try {
+    available.value = await countQuestions(level.value, selectedTypes.value)
+  } catch (e) {
+    errorMsg.value = e.message
+  }
+}
+
+watch([level, selectedTypes], () => {
+  localStorage.setItem('jlpt.practice.level', level.value)
+  refreshCount()
+}, { immediate: true, deep: true })
+
+async function start() {
+  const n = customCount.value ? Number(customCount.value) : count.value
+  if (!n || n < 1 || !selectedTypes.value.length || !available.value) return
+  starting.value = true
+  errorMsg.value = ''
+  try {
+    const questions = await fetchRandomQuestions(level.value, selectedTypes.value, n)
+    quiz.start(questions)
+    router.push('/practice/quiz')
+  } catch (e) {
+    errorMsg.value = e.message
+  } finally {
+    starting.value = false
+  }
+}
+</script>
+
 <template>
   <div>
     <h1>練習</h1>
+
+    <h2>級別</h2>
+    <LevelChips v-model="level" />
+
+    <h2>題型</h2>
+    <div class="chips">
+      <button
+        class="chip"
+        :class="{ active: selectedTypes.length === ALL_QTYPES.length }"
+        @click="toggleAll"
+      >
+        全部
+      </button>
+      <button
+        v-for="(label, t) in QTYPE_LABELS"
+        :key="t"
+        class="chip"
+        :class="{ active: selectedTypes.includes(t) }"
+        @click="toggleType(t)"
+      >
+        {{ label }}
+      </button>
+    </div>
+
+    <h2>題數</h2>
+    <div class="chips">
+      <button
+        v-for="n in COUNT_OPTIONS"
+        :key="n"
+        class="chip"
+        :class="{ active: !customCount && count === n }"
+        @click="count = n; customCount = ''"
+      >
+        {{ n }} 題
+      </button>
+      <input
+        v-model="customCount"
+        class="chip custom-count"
+        type="number"
+        min="1"
+        placeholder="自訂"
+        inputmode="numeric"
+      />
+    </div>
+
     <div class="card">
-      <p>試題練習、錯題本與模擬考。</p>
-      <p class="muted">將於 P3–P5 階段開放,敬請期待。</p>
+      <p class="muted">
+        符合條件的題目:
+        <template v-if="available === null">計算中…</template>
+        <template v-else>{{ available }} 題</template>
+      </p>
+      <p v-if="errorMsg"><span class="badge err">{{ errorMsg }}</span></p>
+      <button
+        class="btn active start-btn"
+        :disabled="starting || !available"
+        @click="start"
+      >
+        {{ starting ? '出題中…' : '開始練習' }}
+      </button>
     </div>
   </div>
 </template>
+
+<style scoped>
+.custom-count {
+  width: 80px;
+  text-align: center;
+}
+
+.start-btn {
+  width: 100%;
+  font-size: 1.0625rem;
+}
+
+.start-btn:disabled {
+  opacity: 0.5;
+}
+</style>

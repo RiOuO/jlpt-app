@@ -7,6 +7,7 @@ const routes = [
   { path: '/grammar/:id', name: 'grammar-detail', component: () => import('../views/GrammarDetailView.vue') },
   { path: '/vocab', name: 'vocab', component: () => import('../views/VocabView.vue') },
   { path: '/practice', name: 'practice', component: () => import('../views/PracticeView.vue') },
+  { path: '/practice/quiz', name: 'quiz', component: () => import('../views/QuizView.vue') },
   { path: '/profile', name: 'profile', component: () => import('../views/ProfileView.vue') },
 ]
 

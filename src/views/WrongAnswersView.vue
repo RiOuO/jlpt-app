@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { getWrongMap } from '../lib/localProgress'
 import { QTYPE_LABELS } from '../lib/questions'
 import { useQuiz } from '../stores/quiz'
+import Icon from '../components/Icon.vue'
 
 const router = useRouter()
 const quiz = useQuiz()
@@ -47,13 +48,15 @@ function retry() {
 </script>
 
 <template>
-  <div>
-    <router-link to="/practice" class="back">← 返回練習</router-link>
+  <div class="page-header">
+    <router-link to="/practice" class="back"><Icon name="chevron-left" :size="18" />返回練習</router-link>
     <h1>錯題本</h1>
+  </div>
 
+  <div class="sheet">
     <p v-if="state === 'loading'" class="muted">載入中…</p>
     <div v-else-if="state === 'empty'" class="card">
-      <p>錯題本是空的 🎉</p>
+      <p><Icon name="trophy" :size="18" /> 錯題本是空的</p>
       <p class="muted">練習時答錯的題目會自動收進來;重練連續答對 2 次會自動移出。</p>
     </div>
     <div v-else-if="state === 'error'" class="card">
@@ -62,7 +65,9 @@ function retry() {
     </div>
 
     <template v-else>
-      <button class="btn active full-btn" @click="retry">🔁 錯題重練({{ list.length }} 題)</button>
+      <button class="btn active full-btn" @click="retry">
+        <Icon name="repeat" :size="18" />錯題重練({{ list.length }} 題)
+      </button>
       <div class="list">
         <div v-for="q in list" :key="q.id" class="list-item">
           <div class="wrong-row">
@@ -78,9 +83,11 @@ function retry() {
 
 <style scoped>
 .back {
-  color: var(--primary);
   text-decoration: none;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 600;
   padding: 8px 0;
 }
 

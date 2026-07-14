@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { getGrammarPoint } from '../lib/content'
+import Icon from '../components/Icon.vue'
 
 const route = useRoute()
 const g = ref(null)
@@ -20,9 +21,15 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div>
-    <router-link to="/grammar" class="back">← 返回文法列表</router-link>
+  <div class="page-header">
+    <router-link to="/grammar" class="back"><Icon name="chevron-left" :size="18" />返回文法列表</router-link>
+    <template v-if="state === 'ready'">
+      <h1 class="jp">{{ g.pattern }}</h1>
+      <p><span class="badge">{{ g.level }}</span></p>
+    </template>
+  </div>
 
+  <div class="sheet">
     <p v-if="state === 'loading'" class="muted">載入中…</p>
     <div v-else-if="state === 'error'" class="card">
       <p><span class="badge err">載入失敗</span></p>
@@ -30,9 +37,6 @@ onMounted(async () => {
     </div>
 
     <template v-else>
-      <h1 class="jp">{{ g.pattern }}</h1>
-      <p><span class="badge">{{ g.level }}</span></p>
-
       <div class="card">
         <p v-if="g.connection"><strong>接續:</strong><span class="jp">{{ g.connection }}</span></p>
         <p><strong>意義:</strong>{{ g.meaning_zh }}</p>
@@ -58,9 +62,11 @@ onMounted(async () => {
 
 <style scoped>
 .back {
-  color: var(--primary);
   text-decoration: none;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 600;
   padding: 8px 0;
 }
 

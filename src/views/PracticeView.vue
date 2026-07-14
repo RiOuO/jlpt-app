@@ -5,6 +5,7 @@ import LevelChips from '../components/LevelChips.vue'
 import { QTYPE_LABELS, ALL_QTYPES, countQuestions, fetchRandomQuestions } from '../lib/questions'
 import { getWrongAnswerIds } from '../lib/localProgress'
 import { useQuiz } from '../stores/quiz'
+import Icon from '../components/Icon.vue'
 
 const router = useRouter()
 const quiz = useQuiz()
@@ -66,15 +67,17 @@ async function start() {
 </script>
 
 <template>
-  <div>
+  <div class="page-header">
     <h1>練習</h1>
+  </div>
 
+  <div class="sheet">
     <router-link to="/practice/wrong" class="list-item wrong-entry">
-      <span>📕 錯題本</span>
+      <span class="entry-label"><Icon name="book" :size="18" />錯題本</span>
       <span class="muted">{{ wrongCount ? `${wrongCount} 題待複習` : '目前沒有錯題' }}</span>
     </router-link>
     <router-link to="/practice/mock" class="list-item wrong-entry">
-      <span>📝 模擬考</span>
+      <span class="entry-label"><Icon name="flag" :size="18" />模擬考</span>
       <span class="muted">計時作答・參考分數</span>
     </router-link>
 
@@ -146,6 +149,13 @@ async function start() {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 4px;
+}
+
+.entry-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
 }
 
 .custom-count {

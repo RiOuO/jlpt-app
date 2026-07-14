@@ -42,8 +42,11 @@ watch(level, (lv) => {
 </script>
 
 <template>
-  <div>
+  <div class="page-header">
     <h1>單字</h1>
+  </div>
+
+  <div class="sheet">
     <LevelChips v-model="level" />
 
     <p v-if="state === 'loading'" class="muted">載入中…</p>

@@ -4,6 +4,7 @@ import { useSettings } from '../stores/settings'
 import { useAuth } from '../stores/auth'
 import { supabase } from '../lib/supabase'
 import { syncToCloud } from '../lib/sync'
+import Icon from '../components/Icon.vue'
 
 const settings = useSettings()
 const auth = useAuth()
@@ -12,6 +13,7 @@ const auth = useAuth()
 const mode = ref('signin') // 'signin' | 'signup'
 const email = ref('')
 const password = ref('')
+const showPassword = ref(false)
 const authMsg = ref('')
 const authMsgType = ref('') // 'ok' | 'err'
 const submitting = ref(false)
@@ -78,48 +80,83 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div>
-    <h1>我的</h1>
+  <div class="page-header">
+    <template v-if="auth.ready && auth.user">
+      <h1>我的</h1>
+    </template>
+    <template v-else>
+      <p class="eyebrow">日檢通</p>
+      <h1 class="auth-title">{{ mode === 'signin' ? 'Hello, Sign in!' : 'Create Your Account' }}</h1>
+    </template>
+  </div>
 
-    <h2>帳號</h2>
-    <div class="card">
-      <template v-if="!auth.ready">
-        <p class="muted">載入中…</p>
-      </template>
+  <div class="sheet">
+    <template v-if="!auth.ready">
+      <p class="muted">載入中…</p>
+    </template>
 
-      <template v-else-if="auth.user">
-        <p>👤 {{ auth.user.email }}</p>
+    <template v-else-if="auth.user">
+      <div class="card">
+        <div class="account-row">
+          <div class="avatar"><Icon name="user" :size="26" /></div>
+          <div>
+            <p class="account-email">{{ auth.user.email }}</p>
+            <p class="muted">已登入・進度雲端同步中</p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
         <p class="muted">學習進度與錯題本已同步至雲端,換裝置登入同帳號即可接續。</p>
-        <button class="btn" @click="logout">登出</button>
-      </template>
+        <button class="btn active full-btn" @click="logout">
+          <Icon name="logout" :size="18" />登出
+        </button>
+      </div>
+    </template>
 
-      <template v-else>
-        <div class="chips">
-          <button class="chip" :class="{ active: mode === 'signin' }" @click="mode = 'signin'">
-            登入
-          </button>
-          <button class="chip" :class="{ active: mode === 'signup' }" @click="mode = 'signup'">
-            註冊
+    <template v-else>
+      <div class="chips mode-switch">
+        <button class="chip" :class="{ active: mode === 'signin' }" @click="mode = 'signin'">
+          登入
+        </button>
+        <button class="chip" :class="{ active: mode === 'signup' }" @click="mode = 'signup'">
+          註冊
+        </button>
+      </div>
+
+      <div class="field">
+        <label>Email</label>
+        <div class="field-row">
+          <Icon name="mail" :size="18" />
+          <input v-model="email" type="email" placeholder="you@example.com" autocomplete="email" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>密碼</label>
+        <div class="field-row">
+          <Icon name="lock" :size="18" />
+          <input
+            v-model="password"
+            :type="showPassword ? 'text' : 'password'"
+            placeholder="至少 6 碼"
+            :autocomplete="mode === 'signup' ? 'new-password' : 'current-password'"
+            @keyup.enter="submit"
+          />
+          <button type="button" class="field-icon-btn" @click="showPassword = !showPassword">
+            <Icon :name="showPassword ? 'eye-off' : 'eye'" :size="18" />
           </button>
         </div>
-        <input v-model="email" class="search-input" type="email" placeholder="Email" autocomplete="email" />
-        <input
-          v-model="password"
-          class="search-input"
-          type="password"
-          placeholder="密碼(至少 6 碼)"
-          :autocomplete="mode === 'signup' ? 'new-password' : 'current-password'"
-          @keyup.enter="submit"
-        />
-        <p v-if="authMsg">
-          <span class="badge" :class="authMsgType">{{ authMsg }}</span>
-        </p>
-        <button class="btn active" :disabled="submitting" @click="submit">
-          {{ submitting ? '處理中…' : mode === 'signin' ? '登入' : '註冊' }}
-        </button>
-        <p class="muted note">未登入也可以使用,進度會存在這台裝置;登入後自動合併上傳。</p>
-      </template>
-    </div>
+      </div>
+
+      <p v-if="authMsg" class="msg">
+        <span class="badge" :class="authMsgType">{{ authMsg }}</span>
+      </p>
+
+      <button class="btn active full-btn" :disabled="submitting" @click="submit">
+        {{ submitting ? '處理中…' : mode === 'signin' ? '登入' : '註冊' }}
+      </button>
+      <p class="muted note">未登入也可以使用,進度會存在這台裝置;登入後自動合併上傳。</p>
+    </template>
 
     <h2>外觀主題</h2>
     <div class="card">
@@ -129,21 +166,21 @@ onMounted(async () => {
           :class="{ active: settings.theme === 'light' }"
           @click="settings.setTheme('light')"
         >
-          ☀️ 淺色
+          <Icon name="sun" :size="18" />淺色
         </button>
         <button
           class="btn"
           :class="{ active: settings.theme === 'dark' }"
           @click="settings.setTheme('dark')"
         >
-          🌙 深色
+          <Icon name="moon" :size="18" />深色
         </button>
         <button
           class="btn"
           :class="{ active: settings.theme === 'system' }"
           @click="settings.setTheme('system')"
         >
-          🔄 跟隨系統
+          <Icon name="monitor" :size="18" />跟隨系統
         </button>
       </div>
     </div>
@@ -165,5 +202,45 @@ onMounted(async () => {
 <style scoped>
 .note {
   margin-bottom: 0;
+}
+
+.full-btn {
+  width: 100%;
+}
+
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--gradient-brand);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.account-email {
+  font-weight: 700;
+  margin: 0 0 2px;
+}
+
+.auth-title {
+  margin: 0.375rem 0 0;
+  line-height: 1.3;
+}
+
+.mode-switch {
+  margin-bottom: 16px;
+}
+
+.msg {
+  margin: 0 0 4px;
 }
 </style>

@@ -6,6 +6,7 @@ import { MOCK_BLUEPRINT, buildMockExam, getMockHistory } from '../lib/mock'
 import { QTYPE_LABELS } from '../lib/questions'
 import { countQuestions } from '../lib/questions'
 import { useMock } from '../stores/mock'
+import Icon from '../components/Icon.vue'
 
 const router = useRouter()
 const mock = useMock()
@@ -46,14 +47,16 @@ function fmtDate(iso) {
 </script>
 
 <template>
-  <div>
-    <router-link to="/practice" class="back">← 返回練習</router-link>
+  <div class="page-header">
+    <router-link to="/practice" class="back"><Icon name="chevron-left" :size="18" />返回練習</router-link>
     <h1>模擬考</h1>
     <p class="muted">
       依 JLPT「言語知識(文字・語彙・文法)」正式題數配比組卷(不含讀解與聽解),
       計時作答、交卷後統一對答案並給 60 分制參考分數。題庫不足時依現有題數等比縮減。
     </p>
+  </div>
 
+  <div class="sheet">
     <h2>級別</h2>
     <LevelChips v-model="level" />
 
@@ -93,9 +96,11 @@ function fmtDate(iso) {
 
 <style scoped>
 .back {
-  color: var(--primary);
   text-decoration: none;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 600;
   padding: 8px 0;
 }
 

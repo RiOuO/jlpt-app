@@ -5,6 +5,7 @@ import { useQuiz } from '../stores/quiz'
 import { useAuth } from '../stores/auth'
 import { QTYPE_LABELS } from '../lib/questions'
 import { syncToCloud } from '../lib/sync'
+import Icon from '../components/Icon.vue'
 
 const router = useRouter()
 const quiz = useQuiz()
@@ -35,79 +36,87 @@ function quit() {
 </script>
 
 <template>
-  <div v-if="quiz.total">
+  <template v-if="quiz.total">
     <!-- 結果頁 -->
     <template v-if="quiz.finished">
-      <h1>練習結果</h1>
-      <div class="card result-card">
-        <p class="score">{{ quiz.correctCount }} / {{ quiz.total }}</p>
-        <p class="muted">正確率 {{ Math.round((quiz.correctCount / quiz.total) * 100) }}%</p>
+      <div class="page-header">
+        <h1>練習結果</h1>
       </div>
-
-      <template v-if="quiz.wrongList.length">
-        <h2>答錯的題目({{ quiz.wrongList.length }})</h2>
-        <div v-for="(w, i) in quiz.wrongList" :key="i" class="card">
-          <p class="badge">{{ QTYPE_LABELS[w.question.qtype] }}</p>
-          <p v-if="w.question.passage" class="jp passage" lang="ja">{{ w.question.passage }}</p>
-          <p class="jp" lang="ja">{{ w.question.stem }}</p>
-          <p>
-            你的答案:<span class="wrong-text jp">{{ w.question.options[w.answer.picked] }}</span><br />
-            正確答案:<span class="correct-text jp">{{ w.question.options[w.question.answer_index] }}</span>
-          </p>
-          <p class="muted explanation">{{ w.question.explanation }}</p>
+      <div class="sheet">
+        <div class="card solid result-card">
+          <p class="score">{{ quiz.correctCount }} / {{ quiz.total }}</p>
+          <p class="muted">正確率 {{ Math.round((quiz.correctCount / quiz.total) * 100) }}%</p>
         </div>
-      </template>
-      <div v-else class="card">
-        <p>🎉 全對!太厲害了!</p>
-      </div>
 
-      <button class="btn active full-btn" @click="quit">再練一次</button>
+        <template v-if="quiz.wrongList.length">
+          <h2>答錯的題目({{ quiz.wrongList.length }})</h2>
+          <div v-for="(w, i) in quiz.wrongList" :key="i" class="card">
+            <p class="badge">{{ QTYPE_LABELS[w.question.qtype] }}</p>
+            <p v-if="w.question.passage" class="jp passage" lang="ja">{{ w.question.passage }}</p>
+            <p class="jp" lang="ja">{{ w.question.stem }}</p>
+            <p>
+              你的答案:<span class="wrong-text jp">{{ w.question.options[w.answer.picked] }}</span><br />
+              正確答案:<span class="correct-text jp">{{ w.question.options[w.question.answer_index] }}</span>
+            </p>
+            <p class="muted explanation">{{ w.question.explanation }}</p>
+          </div>
+        </template>
+        <div v-else class="card">
+          <p><Icon name="trophy" :size="18" /> 全對!太厲害了!</p>
+        </div>
+
+        <button class="btn active full-btn" @click="quit">再練一次</button>
+      </div>
     </template>
 
     <!-- 作答頁 -->
     <template v-else>
-      <div class="quiz-header">
-        <button class="quit" @click="quit">✕ 結束</button>
+      <div class="page-header quiz-header">
+        <button class="quit" @click="quit"><Icon name="x" :size="16" />結束</button>
         <span class="muted">第 {{ quiz.index + 1 }} / {{ quiz.total }} 題</span>
       </div>
-      <div class="progress"><div class="progress-bar" :style="{ width: progress + '%' }"></div></div>
 
-      <p class="badge">{{ QTYPE_LABELS[quiz.current.qtype] }}</p>
-      <div v-if="quiz.current.passage" class="card passage-card">
-        <p class="jp passage" lang="ja">{{ quiz.current.passage }}</p>
-      </div>
-      <p class="jp stem" lang="ja">{{ quiz.current.stem }}</p>
-      <p v-if="quiz.current.qtype === 'sentence_order'" class="muted hint">
-        請選出應填入 ★ 位置的選項
-      </p>
+      <div class="sheet">
+        <div class="progress"><div class="progress-bar" :style="{ width: progress + '%' }"></div></div>
 
-      <div class="options">
-        <button
-          v-for="(opt, i) in quiz.current.options"
-          :key="i"
-          class="btn option"
-          :class="optionClass(i)"
-          :disabled="quiz.answered"
-          @click="quiz.pick(i)"
-        >
-          <span class="option-num">{{ i + 1 }}</span>
-          <span class="jp" lang="ja">{{ opt }}</span>
-        </button>
-      </div>
-
-      <template v-if="quiz.answered">
-        <div class="card feedback" :class="quiz.answers[quiz.index].correct ? 'fb-ok' : 'fb-no'">
-          <p class="fb-title">
-            {{ quiz.answers[quiz.index].correct ? '⭕ 答對了!' : '❌ 答錯了' }}
-          </p>
-          <p class="explanation">{{ quiz.current.explanation }}</p>
+        <p class="badge">{{ QTYPE_LABELS[quiz.current.qtype] }}</p>
+        <div v-if="quiz.current.passage" class="card passage-card">
+          <p class="jp passage" lang="ja">{{ quiz.current.passage }}</p>
         </div>
-        <button class="btn active full-btn" @click="quiz.next()">
-          {{ quiz.index === quiz.total - 1 ? '看結果' : '下一題' }}
-        </button>
-      </template>
+        <p class="jp stem" lang="ja">{{ quiz.current.stem }}</p>
+        <p v-if="quiz.current.qtype === 'sentence_order'" class="muted hint">
+          請選出應填入 ★ 位置的選項
+        </p>
+
+        <div class="options">
+          <button
+            v-for="(opt, i) in quiz.current.options"
+            :key="i"
+            class="btn option"
+            :class="optionClass(i)"
+            :disabled="quiz.answered"
+            @click="quiz.pick(i)"
+          >
+            <span class="option-num">{{ i + 1 }}</span>
+            <span class="jp" lang="ja">{{ opt }}</span>
+          </button>
+        </div>
+
+        <template v-if="quiz.answered">
+          <div class="card feedback" :class="quiz.answers[quiz.index].correct ? 'fb-ok' : 'fb-no'">
+            <p class="fb-title">
+              <Icon :name="quiz.answers[quiz.index].correct ? 'check-circle' : 'x-circle'" :size="20" />
+              {{ quiz.answers[quiz.index].correct ? '答對了!' : '答錯了' }}
+            </p>
+            <p class="explanation">{{ quiz.current.explanation }}</p>
+          </div>
+          <button class="btn active full-btn" @click="quiz.next()">
+            {{ quiz.index === quiz.total - 1 ? '看結果' : '下一題' }}
+          </button>
+        </template>
+      </div>
     </template>
-  </div>
+  </template>
 </template>
 
 <style scoped>
@@ -115,13 +124,15 @@ function quit() {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 4px 0;
 }
 
 .quit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: none;
   border: none;
-  color: var(--text-2);
+  color: #fff;
   font-size: 0.9375rem;
   cursor: pointer;
   min-height: 44px;
@@ -212,8 +223,19 @@ function quit() {
 }
 
 .fb-title {
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
   margin-top: 0;
+}
+
+.feedback.fb-ok .fb-title {
+  color: var(--success);
+}
+
+.feedback.fb-no .fb-title {
+  color: var(--danger);
 }
 
 .explanation {

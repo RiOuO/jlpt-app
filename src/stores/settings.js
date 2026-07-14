@@ -27,7 +27,7 @@ export const useSettings = defineStore('settings', {
       document.documentElement.dataset.theme = t
       document
         .querySelector('meta[name="theme-color"]')
-        ?.setAttribute('content', t === 'dark' ? '#16181d' : '#f6f7f9')
+        ?.setAttribute('content', t === 'dark' ? '#14090e' : '#f7f5f6')
     },
   },
 })

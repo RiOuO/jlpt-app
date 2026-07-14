@@ -3,6 +3,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useAuth } from '../stores/auth'
 import { getStats } from '../lib/stats'
 import { QTYPE_LABELS } from '../lib/questions'
+import Icon from '../components/Icon.vue'
 
 const auth = useAuth()
 const stats = ref(null)
@@ -31,15 +32,19 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div>
-    <h1>日檢通</h1>
+  <div class="page-header">
+    <p class="eyebrow">日檢通</p>
+    <h1>JLPT 學習之旅</h1>
+    <p class="muted" v-if="stats">今天也繼續累積實力吧</p>
+  </div>
 
+  <div class="sheet">
     <p v-if="!stats" class="muted">載入中…</p>
 
     <template v-else-if="stats.total === 0">
       <div class="card">
         <p>歡迎使用日檢通!開始你的 JLPT 學習之旅吧。</p>
-        <router-link to="/practice" class="btn active cta">✏️ 開始練習</router-link>
+        <router-link to="/practice" class="btn active cta"><Icon name="edit" :size="18" />開始練習</router-link>
       </div>
     </template>
 
@@ -94,10 +99,10 @@ onMounted(async () => {
 
     <h2>快速開始</h2>
     <div class="quick">
-      <router-link to="/practice" class="btn">✏️ 練習</router-link>
-      <router-link to="/practice/mock" class="btn">📝 模擬考</router-link>
-      <router-link to="/grammar" class="btn">📖 文法</router-link>
-      <router-link to="/vocab" class="btn">📚 單字</router-link>
+      <router-link to="/practice" class="btn"><Icon name="edit" :size="18" />練習</router-link>
+      <router-link to="/practice/mock" class="btn"><Icon name="flag" :size="18" />模擬考</router-link>
+      <router-link to="/grammar" class="btn"><Icon name="book" :size="18" />文法</router-link>
+      <router-link to="/vocab" class="btn"><Icon name="library" :size="18" />單字</router-link>
     </div>
   </div>
 </template>

@@ -73,6 +73,10 @@ async function start() {
       <span>📕 錯題本</span>
       <span class="muted">{{ wrongCount ? `${wrongCount} 題待複習` : '目前沒有錯題' }}</span>
     </router-link>
+    <router-link to="/practice/mock" class="list-item wrong-entry">
+      <span>📝 模擬考</span>
+      <span class="muted">計時作答・參考分數</span>
+    </router-link>
 
     <h2>級別</h2>
     <LevelChips v-model="level" />

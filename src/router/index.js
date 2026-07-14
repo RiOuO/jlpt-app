@@ -9,6 +9,8 @@ const routes = [
   { path: '/practice', name: 'practice', component: () => import('../views/PracticeView.vue') },
   { path: '/practice/quiz', name: 'quiz', component: () => import('../views/QuizView.vue') },
   { path: '/practice/wrong', name: 'wrong', component: () => import('../views/WrongAnswersView.vue') },
+  { path: '/practice/mock', name: 'mock', component: () => import('../views/MockSetupView.vue') },
+  { path: '/practice/mock/exam', name: 'mock-exam', component: () => import('../views/MockExamView.vue') },
   { path: '/profile', name: 'profile', component: () => import('../views/ProfileView.vue') },
 ]
 

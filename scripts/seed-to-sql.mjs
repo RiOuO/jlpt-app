@@ -6,8 +6,9 @@ const COLUMNS = {
   grammar_points: ['level', 'pattern', 'connection', 'meaning_zh', 'explanation', 'examples', 'comparison', 'sort_order'],
   vocabulary: ['level', 'word', 'reading', 'accent', 'pos', 'meaning_zh', 'example_jp', 'example_zh', 'sort_order'],
   questions: ['level', 'category', 'qtype', 'passage', 'stem', 'options', 'answer_index', 'explanation'],
+  articles: ['level', 'category', 'title', 'title_zh', 'summary_zh', 'body', 'source', 'word_count', 'sort_order'],
 }
-const JSONB_COLS = new Set(['examples', 'options'])
+const JSONB_COLS = new Set(['examples', 'options', 'body'])
 const TAG = '$seed$'
 
 function lit(value, col) {

@@ -47,3 +47,27 @@ export function getVocabList(level) {
     return data
   })
 }
+
+export function getArticleList(level) {
+  return cached(`articles:${level}`, async () => {
+    const { data, error } = await supabase
+      .from('articles')
+      .select('id, level, category, title, title_zh, summary_zh')
+      .eq('level', level)
+      .order('sort_order')
+    if (error) throw error
+    return data
+  })
+}
+
+export function getArticle(id) {
+  return cached(`article:${id}`, async () => {
+    const { data, error } = await supabase
+      .from('articles')
+      .select('*')
+      .eq('id', id)
+      .single()
+    if (error) throw error
+    return data
+  })
+}

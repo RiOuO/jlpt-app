@@ -14,6 +14,9 @@ import Icon from './Icon.vue'
       <router-link class="tab" to="/vocab">
         <Icon name="library" :size="22" /><span>單字</span>
       </router-link>
+      <router-link class="tab" to="/reading">
+        <Icon name="newspaper" :size="22" /><span>閱讀</span>
+      </router-link>
       <router-link class="tab" to="/practice">
         <Icon name="edit" :size="22" /><span>練習</span>
       </router-link>

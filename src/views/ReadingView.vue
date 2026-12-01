@@ -10,6 +10,8 @@ const CATEGORY_LABELS = {
   story: '故事',
   culture: '文化',
   life: '生活',
+  dialogue: '對話',
+  kansai: '大阪腔',
 }
 
 const level = ref(localStorage.getItem('jlpt.reading.level') || 'N5')
